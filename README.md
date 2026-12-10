@@ -1,6 +1,6 @@
 # Multi-Task Multi-Omic Causal Heterogeneous GNN for Oncogenic lncRNA Prioritization in Glioma
 
-Official implementation and reproducible benchmark suite for **"Multi-Task Multi-Omic Causal Heterogeneous Graph Neural Networks for Prioritizing Oncogenic Long Non-Coding RNA Drivers in Glioma"** (*ICBBB 2026*).
+Official implementation and reproducible benchmark suite for **"Multi-Task Multi-Omic Causal Heterogeneous Graph Neural Networks for Prioritizing Oncogenic Long Non-Coding RNA Drivers in Glioma"** (*ICBBB 2027*).
 
 ## Overview
 
@@ -28,7 +28,7 @@ multiomic-causal/
 ├── explain_2hop_pathways.py           # 2-hop ceRNA (lncRNA -> miRNA -> mRNA) mechanistic cascades
 ├── run_ablations.py                   # Controlled ablations (Single-task, Signed GATv2Conv, No Proteomics, d=96)
 ├── run_clean_benchmark.py             # Clean benchmark verification across inductive splits
-├── sequence_embedding_ablation3.py    # FFT-based SWSPM sequence spectrum ablation (390D & 16D SVD)
+├── sequence_embedding_ablation2.py    # FFT-based SWSPM sequence spectrum ablation (390D & 16D SVD)
 └── data/
     ├── processed/
     │   ├── glioma_causal_predictions_clean.csv      # Ranked predictions across 5,611 HGNC-verified lncRNAs
@@ -42,17 +42,16 @@ multiomic-causal/
 
 ## Key Results (Entity-Disjoint Held-Out Test Set)
 
-| Model Variant | Link AUROC | Hard Causal-vs-No AUROC | Glioma Driver AUROC | Glioma Driver AUPRC |
-| :--- | :---: | :---: | :---: | :---: |
-| Single-Task (Glioma Only) | -- | -- | 0.6651 | 0.6070 |
-| Signed CollecTRI (`GATv2Conv`) | 0.9485 | 0.7998 | 0.6181 | 0.5524 |
-| No CPTAC-GBM Proteomics | 0.9522 | 0.8070 | 0.6490 | 0.5476 |
-| Raw Expr. Skip Connection | 0.9508 | 0.8088 | 0.6077 | 0.5193 |
-| + Raw FFT-SWSPM Seq. (390D) | 0.9489 | 0.8074 | 0.5700 | 0.4703 |
-| + SVD FFT-SWSPM Seq. (16D) | 0.9508 | 0.8129 | 0.5987 | 0.5065 |
-| Unsigned Multi-Task ($d=96$) | 0.9507 | 0.7990 | 0.6442 | 0.5634 |
-| **Finalized Unsigned ($d=64$)** | **0.9517** | **0.8056** | **0.6714** | **0.5960** |
-
+| Model Variant | Link AUROC | Hard Causal-vs-No AUROC | Glioma Driver AUROC | Glioma Driver AUPRC | Polarity AUROC | Polarity AUPRC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Single-Task (Glioma Only) | -- | -- | 0.6651 | **0.6070** | 0.7083 | 0.8878 |
+| Signed CollecTRI (`GATv2Conv`) | 0.9485 | 0.7998 | 0.6181 | 0.5524 | 0.6667 | 0.8611 |
+| No CPTAC-GBM Proteomics | **0.9522** | 0.8070 | 0.6490 | 0.5476 | 0.6667 | 0.8601 |
+| Raw Expr. Skip Connection | 0.9508 | 0.8088 | 0.6077 | 0.5193 | **0.7917** | 0.9305 |
+| + Raw FFT-SWSPM Seq. (390D) | 0.9489 | 0.8074 | 0.5700 | 0.4703 | **0.7917** | 0.9291 |
+| + SVD FFT-SWSPM Seq. (16D) | 0.9508 | **0.8129** | 0.5987 | 0.5065 | **0.7917** | **0.9353** |
+| Unsigned Multi-Task ($d=96$) | 0.9509 | 0.7995 | 0.6479 | 0.5629 | 0.7417 | 0.9053 |
+| **Finalized Unsigned ($d=64$)** | **0.9517** | **0.8056** | **0.6714** | **0.5960** | **0.7333** | **0.9081** |
 ---
 
 ## Setup & Reproduction
@@ -90,7 +89,7 @@ python explain_2hop_pathways.py
 
 # Run controlled architectural and FFT-SWSPM sequence ablations
 python run_ablations.py
-python sequence_embedding_ablation3.py
+python sequence_embedding_ablation2.py
 ```
 
 ---
