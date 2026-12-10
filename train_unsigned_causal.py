@@ -146,7 +146,13 @@ def evaluate(ei_t1, y_t1, w_t1, idx_t2):
     y2 = y_drv_d[idx_t2].cpu().numpy()
     auc_drv = roc_auc_score(y2, p2)
     ap_drv = average_precision_score(y2, p2)
-    return auc_all, auc_hard, auc_drv, ap_drv
+
+    pol_idx = idx_t2[y_dir_d[idx_t2] >= 0]
+    p3 = torch.sigmoid(model.polarity_head(h["lncrna"][pol_idx]).squeeze(-1)).cpu().numpy()
+    y3 = y_dir_d[pol_idx].cpu().numpy()
+    auc_pol = roc_auc_score(y3, p3)
+    ap_pol = average_precision_score(y3, p3)
+    return auc_all, auc_hard, auc_drv, ap_drv, auc_pol, ap_pol
 
 
 best_hmean = -1.0
@@ -171,8 +177,7 @@ for epoch in range(1, 41):
     loss = 0.6 * loss_t1 + 1.4 * loss_drv + 0.5 * loss_pol
     loss.backward()
     optimizer.step()
-
-    _, va_hard, va_drv, _ = evaluate(t1_va_ei, t1_va_y, t1_va_w, inner_va_d)
+    _, va_hard, va_drv, _, _, _ = evaluate(t1_va_ei, t1_va_y, t1_va_w, inner_va_d)
     hmean = 2 * va_hard * va_drv / (va_hard + va_drv + 1e-8)
     if hmean > best_hmean:
         best_hmean = hmean
@@ -182,10 +187,10 @@ for epoch in range(1, 41):
 print(f"Selected Pareto-Optimal Checkpoint at Epoch {best_ep} (Inner-Val H-Mean: {best_hmean:.4f})")
 model.load_state_dict(torch.load(ckpt_path, weights_only=True))
 
-va_all, va_hard, va_drv, va_ap = evaluate(t1_va_ei, t1_va_y, t1_va_w, val_d)
-te_all, te_hard, te_drv, te_ap = evaluate(t1_te_ei, t1_te_y, t1_te_w, test_d)
-print(f"Held-Out VAL  -> Link AUROC: {va_all:.4f} (Causal-vs-No: {va_hard:.4f}) | Glioma Driver AUROC: {va_drv:.4f} / AUPRC: {va_ap:.4f}")
-print(f"Held-Out TEST -> Link AUROC: {te_all:.4f} (Causal-vs-No: {te_hard:.4f}) | Glioma Driver AUROC: {te_drv:.4f} / AUPRC: {te_ap:.4f}")
+va_all, va_hard, va_drv, va_ap, va_pol_auc, va_pol_ap = evaluate(t1_va_ei, t1_va_y, t1_va_w, val_d)
+te_all, te_hard, te_drv, te_ap, te_pol_auc, te_pol_ap = evaluate(t1_te_ei, t1_te_y, t1_te_w, test_d)
+print(f"Held-Out VAL  -> Link AUROC: {va_all:.4f} (Causal-vs-No: {va_hard:.4f}) | Glioma Driver AUROC: {va_drv:.4f} / AUPRC: {va_ap:.4f} | Polarity AUROC: {va_pol_auc:.4f} / AUPRC: {va_pol_ap:.4f}")
+print(f"Held-Out TEST -> Link AUROC: {te_all:.4f} (Causal-vs-No: {te_hard:.4f}) | Glioma Driver AUROC: {te_drv:.4f} / AUPRC: {te_ap:.4f} | Polarity AUROC: {te_pol_auc:.4f} / AUPRC: {te_pol_ap:.4f}")
 
 # Generate clean strict non-coding candidate rankings
 true_glioma_terms = {"brain glioma", "diffuse intrinsic pontine glioma", "glioblastoma", "glioma", "oligodendroglioma"}

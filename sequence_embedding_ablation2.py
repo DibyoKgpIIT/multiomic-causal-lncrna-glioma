@@ -379,6 +379,7 @@ def run_seq_ablation(label, mode="none"):
             model.polarity_head(h["lncrna"][pol_tr]).squeeze(-1), y_dir_d[pol_tr], pos_weight=pos_weight_pol
         )
         loss = 0.6 * loss_t1 + 1.4 * loss_drv + 0.5 * loss_pol
+
         loss.backward()
         opt.step()
 
@@ -408,6 +409,11 @@ def run_seq_ablation(label, mode="none"):
         y2 = y_drv_d[test_d].cpu().numpy()
         te_drv = roc_auc_score(y2, p2)
         te_ap = average_precision_score(y2, p2)
+        pol_test_d = test_d[y_dir_d[test_d] >= 0]
+        p3 = torch.sigmoid(model.polarity_head(ht["lncrna"][pol_test_d]).squeeze(-1)).cpu().numpy()
+        y3 = y_dir_d[pol_test_d].cpu().numpy()
+        te_pol_auc = roc_auc_score(y3, p3)
+        te_pol_ap = average_precision_score(y3, p3)
 
     return {
         "Variant": label,
@@ -416,6 +422,8 @@ def run_seq_ablation(label, mode="none"):
         "Test_Hard_Causal_AUROC": te_hard,
         "Test_Glioma_Driver_AUROC": te_drv,
         "Test_Glioma_Driver_AUPRC": te_ap,
+        "Test_Polarity_AUROC": te_pol_auc,
+        "Test_Polarity_AUPRC": te_pol_ap,
     }
 
 
