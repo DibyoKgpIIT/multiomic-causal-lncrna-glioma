@@ -49,6 +49,10 @@ inner_tr_d = inner_tr_idx.to(device)
 inner_va_d = inner_va_idx.to(device)
 val_d = val_idx.to(device)
 test_d = test_idx.to(device)
+raw_test_idx = splits["task2"]["test_idx"]
+print("N_test (driver, after valid_lnc_mask):", len(test_d))
+print("N_pol  (filtered, y_dir >= 0 on test_d):", int((y_dir_d[test_d] >= 0).sum().item()))
+print("N_pol  (unfiltered, y_dir >= 0 on raw test_idx):", int((y_dir[raw_test_idx] >= 0).sum().item()))
 
 pos_weight_drv = torch.tensor([(y_drv_d[inner_tr_d] == 0).sum() / (y_drv_d[inner_tr_d] == 1).sum()], device=device)
 pol_tr = inner_tr_d[y_dir_d[inner_tr_d] >= 0]
