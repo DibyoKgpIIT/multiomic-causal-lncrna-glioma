@@ -1,3 +1,4 @@
+
 # Multi-Task Multi-Omic Causal Heterogeneous GNN for Oncogenic lncRNA Prioritization in Glioma
 
 Official implementation and reproducible benchmark suite for **"Multi-Task Multi-Omic Causal Heterogeneous Graph Neural Networks for Prioritizing Oncogenic Long Non-Coding RNA Drivers in Glioma"** (*ICBBB 2027*).
@@ -27,6 +28,7 @@ multiomic-causal/
 ├── explain_candidates.py              # 1-hop TF/RBP & cis-regulatory subgraph extraction
 ├── explain_2hop_pathways.py           # 2-hop ceRNA (lncRNA -> miRNA -> mRNA) mechanistic cascades
 ├── run_ablations.py                   # Controlled ablations (Single-task, Signed GATv2Conv, No Proteomics, d=96)
+├── run_ablations_with_audit.py        # Edge-type leakage audit confirming zero direct/reverse lncRNA–disease edges and zero train–eval overlap
 ├── run_clean_benchmark.py             # Clean benchmark verification across inductive splits
 ├── sequence_embedding_ablation2.py    # FFT-based SWSPM sequence spectrum ablation (390D & 16D SVD)
 └── data/
@@ -42,7 +44,7 @@ multiomic-causal/
 
 ## Key Results (Entity-Disjoint Held-Out Test Set)
 
-| Model Variant | Link AUROC | Hard Causal-vs-No AUROC | Glioma Driver AUROC | Glioma Driver AUPRC | Polarity AUROC | Polarity AUPRC |
+| Model Variant | Link AUROC |  Causal-vs-No AUROC | Glioma Driver AUROC | Glioma Driver AUPRC | Polarity AUROC | Polarity AUPRC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Single-Task (Glioma Only) | -- | -- | 0.6651 | **0.6070** | 0.7083 | 0.8878 |
 | Signed CollecTRI (`GATv2Conv`) | 0.9485 | 0.7998 | 0.6181 | 0.5524 | 0.6667 | 0.8611 |
@@ -90,6 +92,7 @@ python explain_2hop_pathways.py
 # Run controlled architectural and FFT-SWSPM sequence ablations
 python run_ablations.py
 python sequence_embedding_ablation2.py
+python run_ablations_with_audit.py
 ```
 
 ---
